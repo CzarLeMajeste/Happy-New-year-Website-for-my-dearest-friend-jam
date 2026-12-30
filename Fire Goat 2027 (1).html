@@ -116,7 +116,7 @@ function goat(f){
   for(const x of[52,64]){r("#ffc83d",x,26,8,8);r("#140b33",x+2,28,4,4);f?r("#f6efd9",x+3,27,2,6):r("#f6efd9",x+1,29,6,2)}
 }
 const T=new Date(2027,0,1).getTime();
-let off=0,mode="",audio=new Audio("./happy-new-year-from-chorus.mp3"),frame=0,sfxContext=null,lastSfxBeat="";
+let off=0,mode="",audio=new Audio("./happy-new-year-from-chorus.mp3"),frame=0,sfxContext=null,lastSfxBeat="",fireworkTimer;
 
 text("year",["2027"],FIRE);text("big",["HAPPY","NEW","YEAR"],FIRE);goat(0);
 
@@ -190,6 +190,14 @@ function boom(){
   const x=Math.random()*innerWidth,y=Math.random()*innerHeight*.6;
   for(let i=0;i<12;i++){const s=document.createElement("span"),a=i*Math.PI/6;s.textContent="*+o."[i%4];s.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*90}px;--y:${Math.sin(a)*90}px;color:hsl(${x%360} 90% 65%)`;$("fx").append(s);setTimeout(()=>s.remove(),1200)}
 }
+function randomFirework(){
+  clearTimeout(fireworkTimer);
+  if(mode!=="party"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  fireworkTimer=setTimeout(()=>{
+    if(mode!=="party")return;
+    boom();fireworks(.28);randomFirework();
+  },1800+Math.random()*3200);
+}
 
 $("go").onclick=play;
 let lock;
@@ -212,19 +220,19 @@ function tone(freq,duration,volume){
   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.connect(gain);gain.connect(sfxContext.destination);osc.start(now);osc.stop(now+duration);
 }
-function fireworks(){
+function fireworks(intensity=1){
   if(!sfxContext||sfxContext.state!=="running")return;
   const now=sfxContext.currentTime,duration=1.5,length=Math.floor(sfxContext.sampleRate*duration);
   const buffer=sfxContext.createBuffer(1,length,sfxContext.sampleRate),samples=buffer.getChannelData(0);
   for(let i=0;i<length;i++)samples[i]=Math.random()*2-1;
   const noise=sfxContext.createBufferSource(),filter=sfxContext.createBiquadFilter(),crackle=sfxContext.createGain();
   noise.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(4200,now);filter.frequency.exponentialRampToValueAtTime(650,now+duration);
-  crackle.gain.setValueAtTime(.0001,now);crackle.gain.exponentialRampToValueAtTime(.72,now+.018);crackle.gain.exponentialRampToValueAtTime(.001,now+duration);
+  crackle.gain.setValueAtTime(.0001,now);crackle.gain.exponentialRampToValueAtTime(.72*intensity,now+.018);crackle.gain.exponentialRampToValueAtTime(.001,now+duration);
   noise.connect(filter);filter.connect(crackle);crackle.connect(sfxContext.destination);noise.start(now);noise.stop(now+duration);
   for(const [delay,freq,volume] of [[0,72,.45],[.28,105,.32],[.63,82,.25]]){
     const osc=sfxContext.createOscillator(),gain=sfxContext.createGain(),start=now+delay;
     osc.type="sine";osc.frequency.setValueAtTime(freq,start);osc.frequency.exponentialRampToValueAtTime(38,start+.38);
-    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.42);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume*intensity,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.42);
     osc.connect(gain);gain.connect(sfxContext.destination);osc.start(start);osc.stop(start+.43);
   }
 }
@@ -234,7 +242,7 @@ function tick(){
   if(m!==mode){
     mode=m;document.body.className=m;
     $("wait").hidden=m==="party";$("party").hidden=m!=="party";
-    if(m==="party"){if(lastSfxBeat.startsWith("count-"))fireworks();showMemes();play()}else{$("memes").replaceChildren();clearTimeout(memeTimer);if(audio)audio.pause()}
+    if(m==="party"){if(lastSfxBeat.startsWith("count-"))fireworks();showMemes();play();randomFirework()}else{clearTimeout(fireworkTimer);$("memes").replaceChildren();clearTimeout(memeTimer);if(audio)audio.pause()}
   }
   if(m==="count"){const s=Math.ceil(left/1000);text("clock",[String(s)],FIRE);$("clock").setAttribute("aria-label",s);$("note").textContent="Seconds until 2027!"}
   else if(m==="clock"){const t=[d.getHours(),d.getMinutes(),d.getSeconds()].map(two).join(":");text("clock",[t],Array(5).fill("#4fe0c0"));$("clock").setAttribute("aria-label",t);$("note").textContent=d.toDateString()}
@@ -247,7 +255,6 @@ setInterval(tick,200);tick();
 setInterval(()=>{
   if(mode!=="party")return;
   frame^=1;goat(frame);
-  if(Math.random()<.6&&!matchMedia("(prefers-reduced-motion:reduce)").matches)boom();
 },300);
 
 function route(){const d=location.hash==="#developer";$("dev").hidden=!d;$("show").hidden=d}
