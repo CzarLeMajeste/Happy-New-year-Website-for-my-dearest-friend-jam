@@ -21,7 +21,7 @@ canvas{display:block;margin:12px auto;max-width:100%;image-rendering:pixelated}
 #year{width:min(92vw,720px,70vh)}#big{width:min(80vw,600px,55vh)}
 #track{overflow:hidden}
 #goat{width:min(96vw,900px);animation:run 5s linear infinite}
-@keyframes run{from{transform:translateX(70vw)}to{transform:translateX(-70vw)}}
+@keyframes run{from{transform:translateX(calc(50vw - 50%))}to{transform:translateX(calc(50% - 50vw))}}
 #memes{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px}
 .meme{border:2px dashed var(--gold);padding:12px;width:290px;max-width:100%;animation:pop .4s}
 .meme canvas{width:180px;margin:0 auto;animation:hop .6s infinite alternate}
