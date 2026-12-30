@@ -143,10 +143,11 @@ function showMemes(){
   GIFS.forEach(u=>{const i=new Image();i.src=u;i.alt="New Year meme GIF";items.push([i])});
   mine.forEach(u=>{const i=new Image();i.src=u;i.alt="Your meme";items.push([i])});
   memes.forEach(([a,t])=>{const p=icon(a),q=document.createElement("p");q.textContent=t;items.push([p,q])});
-  let n=0;
+  const shuffle=()=>{for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}};
+  let n=0;shuffle();
   const next=()=>{
     if(mode!=="party"){$("memes").replaceChildren();return}
-    if(n===items.length)n=0;
+    if(n===items.length){n=0;shuffle()}
     const d=document.createElement("div");d.className="meme";
     const mobile=matchMedia("(max-width:600px)").matches;
     const cardWidth=Math.min(innerWidth*(mobile ? 0.88 : 0.72),mobile?420:480);
