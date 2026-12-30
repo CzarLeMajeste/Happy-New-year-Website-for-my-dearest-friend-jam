@@ -10,7 +10,8 @@
 :root{color-scheme:dark;box-sizing:border-box;--sky:#140b33;--ink:#f6efd9;--gold:#ffc83d;--fire:#ff6a1f;--red:#e5263f;--teal:#4fe0c0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--sky);color:var(--ink);font:15px/1.5 "IBM Plex Mono",monospace;text-align:center;overflow-x:hidden}
-main{padding:24px 12px 40px;position:relative;z-index:1}
+main{min-height:100vh;min-height:100svh;padding:24px 12px;display:grid;place-items:center;position:relative;z-index:1}
+#show{width:100%}
 pre{margin:0 auto;font-family:"IBM Plex Mono",Menlo,monospace;line-height:1.05;display:inline-block;text-align:left}
 canvas{display:block;margin:12px auto;max-width:100%;image-rendering:pixelated}
 #clock{width:min(100%,900px)}
