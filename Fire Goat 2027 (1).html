@@ -145,7 +145,8 @@ function showMemes(){
   memes.forEach(([a,t])=>{const p=icon(a),q=document.createElement("p");q.textContent=t;items.push([p,q])});
   let n=0;
   const next=()=>{
-    if(mode!=="party"||n===items.length){if(mode!=="party")$("memes").replaceChildren();return}
+    if(mode!=="party"){$("memes").replaceChildren();return}
+    if(n===items.length)n=0;
     const d=document.createElement("div");d.className="meme";
     const mobile=matchMedia("(max-width:600px)").matches;
     const cardWidth=Math.min(innerWidth*(mobile ? 0.88 : 0.72),mobile?420:480);
