@@ -45,17 +45,19 @@ button,label,a.b{min-height:48px;touch-action:manipulation;-webkit-tap-highlight
 body.party{height:100vh;height:100svh;overflow:hidden}
 body.party main{height:100%;min-height:0;padding:8px}
 body.party #show{height:100%;display:grid;place-items:stretch}
-body.party #party{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,12vh) minmax(0,9vh) minmax(0,24vh) auto minmax(0,1fr);gap:2px;align-items:center;overflow:hidden}
-body.party #year{width:auto;height:100%;max-width:90vw;margin:0 auto}
+body.party #party{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,18vh) minmax(0,6vh) minmax(0,52vh) auto minmax(0,16vh);gap:2px;align-items:center;overflow:hidden}
+body.party #year{width:auto;height:100%;max-width:96vw;margin:0 auto;filter:drop-shadow(0 0 12px var(--gold))}
 body.party #track{height:100%;display:grid;place-items:center}
-body.party #goat{width:auto;height:min(100%,9vh);max-width:96vw}
-body.party #big{width:auto;height:100%;max-width:90vw;margin:0 auto}
-body.party #party>p{margin:0;font-size:clamp(9px,1.5vh,14px);line-height:1.1}
-body.party #memes{height:100%;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;margin:0;overflow:hidden}
-body.party #memes .meme{width:auto;min-width:0;max-width:none;min-height:0;padding:3px;border-width:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-size:clamp(6px,.72vw,10px);line-height:1.15;animation:none}
-body.party #memes canvas,body.party #memes img{width:auto;max-width:100%;height:auto;max-height:min(5vh,42px);margin:0;object-fit:contain;animation:none}
-body.party #memes p{margin:2px 0 0;overflow-wrap:anywhere}
-@media(max-width:600px){body.party #party{grid-template-rows:minmax(0,9vh) minmax(0,7vh) minmax(0,20vh) auto minmax(0,1fr)}body.party #memes{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px}body.party #memes .meme{font-size:clamp(6px,1.35vw,8px)}body.party #memes canvas,body.party #memes img{max-height:min(4vh,32px)}}
+body.party #goat{width:auto;height:min(100%,7vh);max-width:96vw}
+body.party #big{width:auto;height:100%;max-width:96vw;margin:0 auto;filter:drop-shadow(0 0 14px var(--fire)) drop-shadow(0 0 28px var(--gold))}
+body.party #party>p{margin:0;font-size:clamp(10px,1.8vh,16px);line-height:1.1;color:var(--gold);text-shadow:0 0 10px var(--fire)}
+body.party #memes{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;margin:0;overflow:hidden}
+body.party #memes .meme{width:min(86vw,420px);min-width:0;max-width:100%;min-height:0;padding:6px 10px;border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#140b33e8;font-size:clamp(10px,1.5vh,14px);line-height:1.2;animation:meme-fall .65s cubic-bezier(.2,.8,.3,1),meme-out .25s 1.15s forwards}
+body.party #memes canvas,body.party #memes img{width:auto;max-width:100%;height:auto;max-height:min(8vh,64px);margin:0;object-fit:contain;animation:none}
+body.party #memes p{margin:3px 0 0;overflow-wrap:anywhere}
+@keyframes meme-fall{0%{opacity:0;transform:translateY(-80vh) rotate(-6deg) scale(.82)}72%{opacity:1;transform:translateY(8px) rotate(3deg) scale(1.03)}86%{transform:translateY(-4px) rotate(-1deg) scale(.99)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes meme-out{to{opacity:0;transform:translateY(24px) scale(.92)}}
+@media(max-width:600px){body.party #party{grid-template-rows:minmax(0,12vh) minmax(0,5vh) minmax(0,40vh) auto minmax(0,21vh)}body.party #memes .meme{width:min(88vw,420px);font-size:clamp(10px,2vh,14px)}body.party #memes canvas,body.party #memes img{max-height:min(7vh,56px)}}
 </style>
 </head>
 <body>
@@ -133,14 +135,23 @@ function icon(e){const c=document.createElement("canvas");c.width=60;c.height=24
 
 function addMeme(node){const d=document.createElement("div");d.className="meme";d.append(...node);$("memes").append(d)}
 const mine=[];
+let memeTimer;
 function showMemes(){
-  $("memes").innerHTML="";
-  const toast=new Image();toast.src=GIF;toast.alt="A smiling man in a tuxedo in front of fireworks";addMeme([toast]);
-  GIFS.forEach(u=>{const i=new Image();i.src=u;i.alt="New Year meme GIF";addMeme([i])});
-  mine.forEach(u=>{const i=new Image();i.src=u;i.alt="Your meme";addMeme([i])});
-  memes.forEach(([a,t],n)=>setTimeout(()=>{if(mode!=="party")return;const p=icon(a),q=document.createElement("p");q.textContent=t;addMeme([p,q])},1500+n*900));
+  clearTimeout(memeTimer);
+  const items=[];
+  const toast=new Image();toast.src=GIF;toast.alt="A smiling man in a tuxedo in front of fireworks";items.push([toast]);
+  GIFS.forEach(u=>{const i=new Image();i.src=u;i.alt="New Year meme GIF";items.push([i])});
+  mine.forEach(u=>{const i=new Image();i.src=u;i.alt="Your meme";items.push([i])});
+  memes.forEach(([a,t])=>{const p=icon(a),q=document.createElement("p");q.textContent=t;items.push([p,q])});
+  let n=0;
+  const next=()=>{
+    if(mode!=="party"||n===items.length){$("memes").replaceChildren();return}
+    const d=document.createElement("div");d.className="meme";d.append(...items[n++]);$("memes").replaceChildren(d);
+    memeTimer=setTimeout(next,1400);
+  };
+  $("memes").replaceChildren();next();
 }
-$("pics").onchange=e=>{for(const f of e.target.files){const u=URL.createObjectURL(f);mine.push(u);if(mode==="party"){const i=new Image();i.src=u;i.alt="Your meme";addMeme([i])}}$("status").textContent=mine.length+" of your memes will pop up at midnight."};
+$("pics").onchange=e=>{for(const f of e.target.files){const u=URL.createObjectURL(f);mine.push(u);}if(mode==="party")showMemes();$("status").textContent=mine.length+" of your memes will pop up at midnight."};
 
 function store(mode,run){try{const o=indexedDB.open("goat",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onsuccess=()=>run(o.result.transaction("s",mode).objectStore("s"))}catch(e){}}
 function unlock(){
