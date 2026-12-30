@@ -51,13 +51,13 @@ body.party #track{height:100%;display:grid;place-items:center}
 body.party #goat{width:auto;height:min(100%,9vh);max-width:96vw}
 body.party #big{width:auto;height:100%;max-width:96vw;margin:0 auto;filter:drop-shadow(0 0 14px var(--fire)) drop-shadow(0 0 28px var(--gold))}
 body.party #party>p{margin:0;font-size:clamp(10px,1.8vh,16px);line-height:1.1;color:var(--gold);text-shadow:0 0 10px var(--fire)}
-body.party #memes{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;margin:0;overflow:hidden}
-body.party #memes .meme{width:min(86vw,420px);min-width:0;max-width:100%;min-height:0;padding:6px 10px;border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#140b33e8;font-size:clamp(10px,1.5vh,14px);line-height:1.2;animation:meme-fall .65s cubic-bezier(.2,.8,.3,1),meme-out .25s 1.15s forwards}
+body.party #memes{position:fixed;inset:0;z-index:4;width:auto;height:auto;min-height:0;display:block;margin:0;overflow:hidden;pointer-events:none}
+body.party #memes .meme{position:absolute;left:0;top:0;width:min(58vw,360px);min-width:0;max-width:76vw;min-height:0;padding:6px 10px;border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#140b33e8;font-size:clamp(10px,1.5vh,14px);line-height:1.2;animation:meme-fall 3.8s linear forwards}
 body.party #memes canvas,body.party #memes img{width:auto;max-width:100%;height:auto;max-height:min(8vh,64px);margin:0;object-fit:contain;animation:none}
 body.party #memes p{margin:3px 0 0;overflow-wrap:anywhere}
-@keyframes meme-fall{0%{opacity:0;transform:translateY(-80vh) rotate(-6deg) scale(.82)}72%{opacity:1;transform:translateY(8px) rotate(3deg) scale(1.03)}86%{transform:translateY(-4px) rotate(-1deg) scale(.99)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
-@keyframes meme-out{to{opacity:0;transform:translateY(24px) scale(.92)}}
-@media(max-width:600px){body.party #party{grid-template-rows:minmax(0,12vh) minmax(0,8vh) minmax(0,32vh) auto minmax(0,21vh)}body.party #memes .meme{width:min(88vw,420px);font-size:clamp(10px,2vh,14px)}body.party #memes canvas,body.party #memes img{max-height:min(7vh,56px)}}
+@keyframes meme-fall{0%{opacity:0;transform:translateY(0) rotate(0)}8%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateY(108vh) rotate(var(--fall-tilt,8deg))}}
+@media(max-width:600px){body.party #memes .meme{width:min(76vw,300px)}}
+@media(max-width:600px){body.party #party{grid-template-rows:minmax(0,12vh) minmax(0,8vh) minmax(0,32vh) auto minmax(0,21vh)}body.party #memes .meme{width:min(76vw,300px);font-size:clamp(10px,2vh,14px)}body.party #memes canvas,body.party #memes img{max-height:min(7vh,56px)}}
 </style>
 </head>
 <body>
@@ -145,9 +145,16 @@ function showMemes(){
   memes.forEach(([a,t])=>{const p=icon(a),q=document.createElement("p");q.textContent=t;items.push([p,q])});
   let n=0;
   const next=()=>{
-    if(mode!=="party"||n===items.length){$("memes").replaceChildren();return}
-    const d=document.createElement("div");d.className="meme";d.append(...items[n++]);$("memes").replaceChildren(d);
-    memeTimer=setTimeout(next,1400);
+    if(mode!=="party"||n===items.length){if(mode!=="party")$("memes").replaceChildren();return}
+    const d=document.createElement("div");d.className="meme";
+    const mobile=matchMedia("(max-width:600px)").matches;
+    const cardWidth=Math.min(innerWidth*(mobile ? 0.76 : 0.58),mobile?300:360);
+    d.style.left=`${Math.random()*Math.max(0,innerWidth-cardWidth)}px`;
+    d.style.top=`${Math.random()*innerHeight*.3}px`;
+    d.style.setProperty("--fall-tilt",`${Math.random()*30-15}deg`);
+    d.append(...items[n++]);$("memes").append(d);
+    d.addEventListener("animationend",()=>d.remove(),{once:true});
+    memeTimer=setTimeout(next,450+Math.random()*350);
   };
   $("memes").replaceChildren();next();
 }
@@ -195,7 +202,7 @@ function tick(){
   if(m!==mode){
     mode=m;document.body.className=m;
     $("wait").hidden=m==="party";$("party").hidden=m!=="party";
-    if(m==="party"){showMemes();play()}else if(audio)audio.pause();
+    if(m==="party"){showMemes();play()}else{$("memes").replaceChildren();clearTimeout(memeTimer);if(audio)audio.pause()}
   }
   if(m==="count"){const s=Math.ceil(left/1000);text("clock",[String(s)],FIRE);$("clock").setAttribute("aria-label",s);$("note").textContent="Seconds until 2027!"}
   else if(m==="clock"){const t=[d.getHours(),d.getMinutes(),d.getSeconds()].map(two).join(":");text("clock",[t],Array(5).fill("#4fe0c0"));$("clock").setAttribute("aria-label",t);$("note").textContent=d.toDateString()}
