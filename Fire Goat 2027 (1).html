@@ -86,7 +86,7 @@ body.party #memes p{margin:3px 0 0;overflow-wrap:anywhere}
   <button id="try">Rehearse midnight</button>
   <button id="back">Back to the clock</button>
 </p>
-<p id="status">No song added yet. Choose your copy of ABBA’s “Happy New Year” before midnight.</p>
+<p id="status">Default song: Happy New Year from Chorus. Upload another song to replace it.</p>
 </section>
 </main>
 <script>
@@ -116,7 +116,7 @@ function goat(f){
   for(const x of[52,64]){r("#ffc83d",x,26,8,8);r("#140b33",x+2,28,4,4);f?r("#f6efd9",x+3,27,2,6):r("#f6efd9",x+1,29,6,2)}
 }
 const T=new Date(2027,0,1).getTime();
-let off=0,mode="",audio=null,frame=0;
+let off=0,mode="",audio=new Audio("./happy-new-year-from-chorus.mp3"),frame=0;
 
 text("year",["2027"],FIRE);text("big",["HAPPY","NEW","YEAR"],FIRE);goat(0);
 
@@ -176,7 +176,7 @@ $("song").onchange=e=>{
   store("readwrite",s=>s.put({f,name:f.name},"song"));
   if(mode==="party")play();else unlock();
 };
-store("readonly",s=>{const q=s.get("song");q.onsuccess=()=>{if(q.result&&!audio){useSong(q.result.f,q.result.name);if(mode==="party")play()}}});
+store("readonly",s=>{const q=s.get("song");q.onsuccess=()=>{if(q.result){useSong(q.result.f,q.result.name);if(mode==="party")play()}}});
 addEventListener("click",e=>{if(e.target.id!=="song"&&e.target.id!=="go")unlock()});
 function play(){
   if(!audio){$("status").textContent="Midnight! Add the song above, or play it from YouTube.";return}
