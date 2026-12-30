@@ -171,9 +171,8 @@ function showMemes(){
     d.style.left=`${Math.random()*Math.max(0,innerWidth-cardWidth)}px`;
     d.style.top=`${Math.random()*innerHeight*.3}px`;
     d.style.setProperty("--fall-tilt",`${Math.random()*30-15}deg`);
-    d.append(...items[n++]);$("memes").append(d);
-    d.addEventListener("animationend",()=>d.remove(),{once:true});
-    memeTimer=setTimeout(next,450+Math.random()*350);
+    d.append(...items[n++]);$("memes").replaceChildren(d);
+    memeTimer=setTimeout(()=>{d.remove();next()},3900+Math.random()*400);
   };
   $("memes").replaceChildren();next();
 }
