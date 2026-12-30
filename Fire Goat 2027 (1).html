@@ -222,14 +222,15 @@ function tone(freq,duration,volume){
 }
 function goatBleat(){
   if(!sfxContext||sfxContext.state!=="running")return;
-  const now=sfxContext.currentTime,osc=sfxContext.createOscillator(),harmonic=sfxContext.createOscillator(),wobble=sfxContext.createOscillator(),mod=sfxContext.createGain(),gain=sfxContext.createGain(),harmonicGain=sfxContext.createGain();
-  osc.type="sawtooth";osc.frequency.setValueAtTime(620,now);osc.frequency.exponentialRampToValueAtTime(290,now+.55);
-  harmonic.type="triangle";harmonic.frequency.setValueAtTime(930,now);harmonic.frequency.exponentialRampToValueAtTime(435,now+.55);
-  wobble.frequency.value=11;mod.gain.value=38;wobble.connect(mod);mod.connect(osc.frequency);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.2,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.62);
-  harmonicGain.gain.setValueAtTime(.0001,now);harmonicGain.gain.exponentialRampToValueAtTime(.06,now+.025);harmonicGain.gain.exponentialRampToValueAtTime(.0001,now+.62);
-  osc.connect(gain);harmonic.connect(harmonicGain);gain.connect(sfxContext.destination);harmonicGain.connect(sfxContext.destination);
-  osc.start(now);harmonic.start(now);wobble.start(now);osc.stop(now+.64);harmonic.stop(now+.64);wobble.stop(now+.64);
+  const now=sfxContext.currentTime,osc=sfxContext.createOscillator(),harmonic=sfxContext.createOscillator(),wobble=sfxContext.createOscillator(),mod=sfxContext.createGain(),gain=sfxContext.createGain(),harmonicGain=sfxContext.createGain(),formant=sfxContext.createBiquadFilter();
+  osc.type="sawtooth";osc.frequency.setValueAtTime(380,now);osc.frequency.exponentialRampToValueAtTime(610,now+.24);osc.frequency.exponentialRampToValueAtTime(300,now+.92);
+  harmonic.type="triangle";harmonic.frequency.setValueAtTime(760,now);harmonic.frequency.exponentialRampToValueAtTime(1220,now+.24);harmonic.frequency.exponentialRampToValueAtTime(600,now+.92);
+  wobble.frequency.value=7;mod.gain.value=17;wobble.connect(mod);mod.connect(osc.frequency);
+  formant.type="bandpass";formant.frequency.value=1050;formant.Q.value=.7;
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.18,now+.08);gain.gain.setValueAtTime(.14,now+.58);gain.gain.exponentialRampToValueAtTime(.0001,now+1);
+  harmonicGain.gain.setValueAtTime(.0001,now);harmonicGain.gain.exponentialRampToValueAtTime(.045,now+.08);harmonicGain.gain.setValueAtTime(.035,now+.58);harmonicGain.gain.exponentialRampToValueAtTime(.0001,now+1);
+  osc.connect(formant);formant.connect(gain);gain.connect(sfxContext.destination);harmonic.connect(harmonicGain);harmonicGain.connect(sfxContext.destination);
+  osc.start(now);harmonic.start(now);wobble.start(now);osc.stop(now+1.02);harmonic.stop(now+1.02);wobble.stop(now+1.02);
 }
 function randomGoatSound(){
   clearTimeout(goatSoundTimer);
