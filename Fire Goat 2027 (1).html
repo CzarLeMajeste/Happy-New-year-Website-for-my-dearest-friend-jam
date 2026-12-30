@@ -20,8 +20,8 @@ canvas{display:block;margin:12px auto;max-width:100%;image-rendering:pixelated}
 @keyframes beat{50%{transform:scale(1.07)}}
 #year{width:min(92vw,720px,70vh)}#big{width:min(80vw,600px,55vh)}
 #track{overflow:hidden}
-#goat{width:min(96vw,900px);animation:run 7s linear infinite}
-@keyframes run{from{transform:translateX(100vw)}to{transform:translateX(-100vw)}}
+#goat{width:min(96vw,900px);animation:run 5s linear infinite}
+@keyframes run{from{transform:translateX(70vw)}to{transform:translateX(-70vw)}}
 #memes{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px}
 .meme{border:2px dashed var(--gold);padding:12px;width:290px;max-width:100%;animation:pop .4s}
 .meme canvas{width:180px;margin:0 auto;animation:hop .6s infinite alternate}
@@ -47,7 +47,7 @@ body.party main{height:100%;min-height:0;padding:8px}
 body.party #show{height:100%;display:grid;place-items:stretch}
 body.party #party{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,18vh) minmax(0,15vh) minmax(0,42vh) auto;gap:2px;align-content:space-between;justify-content:center;justify-items:center;align-items:center;overflow:hidden}
 body.party #year{width:auto;height:100%;max-width:96vw;margin:0 auto;filter:drop-shadow(0 0 12px var(--gold))}
-body.party #track{height:100%;display:grid;place-items:center}
+body.party #track{width:100%;height:100%;display:grid;place-items:center}
 body.party #goat{width:auto;height:min(100%,15vh);max-width:96vw}
 body.party #big{width:auto;height:100%;max-width:96vw;margin:0 auto;filter:drop-shadow(0 0 14px var(--fire)) drop-shadow(0 0 28px var(--gold))}
 body.party #party>p{margin:0;font-size:clamp(10px,1.8vh,16px);line-height:1.1;color:var(--gold);text-shadow:0 0 10px var(--fire)}
