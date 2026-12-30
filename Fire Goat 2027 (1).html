@@ -201,7 +201,7 @@ function randomFirework(){
   fireworkTimer=setTimeout(()=>{
     if(mode!=="party")return;
     boom();fireworks(.28);randomFirework();
-  },1800+Math.random()*3200);
+  },800+Math.random()*1400);
 }
 
 $("go").onclick=play;
